@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Interactive Spots — Example</title>
+  <style>
+    :root{
+      --bg: #0f172a;
+      --card: #0b1220;
+      --glass: rgba(255,255,255,0.06);
+      --accent: #7c3aed;
+      --text: #e6eef8;
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+    body{
+      margin:0;
+      min-height:100vh;
+      background: radial-gradient(1200px 600px at 10% 20%, rgba(124,58,237,0.12), transparent),
+                  radial-gradient(900px 400px at 80% 80%, rgba(14,165,233,0.08), transparent),
+                  var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+    }
+
+    .wrap{
+      width:100%;
+      max-width:980px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;
+      padding:24px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      backdrop-filter: blur(6px);
+    }
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    h1{
+      font-size:20px;
+      margin:0;
+      letter-spacing:0.2px;
+    }
+    p.lead{margin:0;opacity:0.8;font-size:13px;}
+
+    /* grid of spots */
+    .spots{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap:18px;
+      margin-top:18px;
+    }
+
+    .spot{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+      cursor:pointer;
+      transition:transform .22s ease, box-shadow .22s ease;
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .spot:hover{ transform:translateY(-6px); box-shadow: 0 12px 30px rgba(2,6,23,0.6); }
+
+    .circle{
+      width:64px;
+      height:64px;
+      border-radius:50%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:700;
+      font-size:14px;
+      flex-shrink:0;
+      box-shadow: 0 6px 18px rgba(2,6,23,0.45);
+      transition:transform .18s ease;
+    }
+    .spot:hover .circle{ transform: scale(1.08) rotate(-6deg); }
+
+    .meta{ flex:1; min-width:0; }
+    .meta h3{ margin:0; font-size:15px; }
+    .meta p{ margin:6px 0 0 0; font-size:13px; color:rgba(230,238,248,0.72); }
+
+    /* different colored spots */
+    .c1{ background: linear-gradient(135deg,#7c3aed,#06b6d4); }
+    .c2{ background: linear-gradient(135deg,#ef4444,#f97316); }
+    .c3{ background: linear-gradient(135deg,#10b981,#06b6d4); }
+    .c4{ background: linear-gradient(135deg,#f43f5e,#fb7185); }
+    .c5{ background: linear-gradient(135deg,#f59e0b,#ef4444); }
+    .c6{ background: linear-gradient(135deg,#60a5fa,#7c3aed); }
+
+    /* detail popup */
+    .detail{
+      position:fixed;
+      right:18px;
+      bottom:18px;
+      width:300px;
+      max-width:calc(100% - 36px);
+      background:linear-gradient(180deg, rgba(7,12,20,0.9), rgba(9,14,24,0.95));
+      border-radius:12px;
+      padding:14px;
+      box-shadow:0 14px 40px rgba(2,6,23,0.7);
+      color:var(--text);
+      transform: translateY(12px) scale(.98);
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .18s ease, transform .18s ease;
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .detail.show{ opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+    .detail h4{ margin:0 0 6px 0; font-size:15px; }
+    .detail p{ margin:0; font-size:13px; color:rgba(230,238,248,0.85); }
+
+    .close-btn{
+      background:transparent;border:0;color:rgba(230,238,248,0.6);font-size:16px;cursor:pointer;position:absolute;top:8px;right:10px;
+    }
+
+    /* small responsive tweak */
+    @media (max-width:420px){
+      .circle{ width:56px;height:56px;font-size:13px }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Spots — interactive HTML demo</h1>
+        <p class="lead">Click any spot to see details. You can easily change text, colors or add links.</p>
+      </div>
+      <div style="opacity:.85;font-size:13px">Made for Malli 😊</div>
+    </header>
+
+    <div class="spots" id="spotsGrid">
+      <!-- Spot items -->
+      <div class="spot" data-title="Sunset Point" data-desc="A beautiful viewpoint to watch the sunset. Perfect for evening walks.">
+        <div class="circle c1">SP</div>
+        <div class="meta">
+          <h3>Sunset Point</h3>
+          <p>Scenic viewpoint • 2.1 km</p>
+        </div>
+      </div>
+
+      <div class="spot" data-title="Riverfront Park" data-desc="A calm riverside park with benches and jogging track.">
+        <div class="circle c2">RP</div>
+        <div class="meta">
+          <h3>Riverfront Park</h3>
+          <p>Family-friendly • Free entry</p>
+        </div>
+      </div>
+
+      <div class="spot" data-title="Herb Garden" data-desc="Small botanical garden with aromatic plants and guided tours.">
+        <div class="circle c3">HG</div>
+        <div class="meta">
+          <h3>Herb Garden</h3>
+          <p>Guided tours • 11:00–17:00</p>
+        </div>
+      </div>
+
+      <div class="spot" data-title="Old Fort" data-desc="Historic fort with beautiful architecture and a small museum.">
+        <div class="circle c4">OF</div>
+        <div class="meta">
+          <h3>Old Fort</h3>
+          <p>History • Entry fee applies</p>
+        </div>
+      </div>
+
+      <div class="spot" data-title="Coffee Alley" data-desc="Cozy cafés and street art — a great hangout spot.">
+        <div class="circle c5">CA</div>
+        <div class="meta">
+          <h3>Coffee Alley</h3>
+          <p>Cafés • Evening vibes</p>
+        </div>
+      </div>
+
+      <div class="spot" data-title="Hilltop Trail" data-desc="Short hill trail with panoramic views. Bring water and shoes.">
+        <div class="circle c6">HT</div>
+        <div class="meta">
+          <h3>Hilltop Trail</h3>
+          <p>Hiking • 3.6 km loop</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- detail popup -->
+  <div id="detail" class="detail" role="dialog" aria-hidden="true">
+    <button class="close-btn" id="closeBtn" title="Close">✕</button>
+    <h4 id="detailTitle">Title</h4>
+    <p id="detailDesc">Description</p>
+  </div>
+
+  <script>
+    // JS: attach click handlers to spots and show popup details
+    const spots = document.querySelectorAll('.spot');
+    const detail = document.getElementById('detail');
+    const detailTitle = document.getElementById('detailTitle');
+    const detailDesc = document.getElementById('detailDesc');
+    const closeBtn = document.getElementById('closeBtn');
+
+    spots.forEach(s => {
+      s.addEventListener('click', () => {
+        const title = s.dataset.title || s.querySelector('h3').innerText;
+        const desc = s.dataset.desc || s.querySelector('.meta p').innerText;
+
+        detailTitle.textContent = title;
+        detailDesc.textContent = desc;
+        detail.classList.add('show');
+        detail.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    closeBtn.addEventListener('click', () => {
+      detail.classList.remove('show');
+      detail.setAttribute('aria-hidden', 'true');
+    });
+
+    // close on outside click
+    document.addEventListener('click', (e) => {
+      if (!detail.classList.contains('show')) return;
+      if (!detail.contains(e.target) && !e.target.closest('.spot')) {
+        detail.classList.remove('show');
+        detail.setAttribute('aria-hidden', 'true');
+      }
+    });
+
+    // keyboard: Esc to close
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        detail.classList.remove('show');
+        detail.setAttribute('aria-hidden', 'true');
+      }
+    });
+  </script>
+</body>
+</html>
